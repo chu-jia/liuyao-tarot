@@ -32,7 +32,7 @@ function bend(geo, e) {
 const strip = () => { const g = new T.PlaneGeometry(PW, PH, SEG, 1); return g; };
 const mirror = t => { const m = t.clone(); m.wrapS = T.RepeatWrapping; m.repeat.x = -1; m.offset.x = 1; m.needsUpdate = true; return m; };
 
-Promise.all(['cover', 'cover-foil', 'page-l', 'page-r', 'page-m'].map(n => load(`book/${n}.webp`)).concat(load('deck/dream0.webp'), load('deck/dream2.webp'), load('deck/dream3.webp'), load('deck/back-rose.webp'))).then(([cov, foil, pl, pr, pm, d0, d2, d3, bk]) => {
+Promise.all(['cover', 'cover-foil', 'page-l', 'page-r', 'page-m'].map(n => load(`book/${n}.webp`)).concat(load('book/pop.webp'), load('deck/back-rose.webp'))).then(([cov, foil, pl, pr, pm, trio, bk]) => {
   foil.colorSpace = T.NoColorSpace;
   const leather = new T.MeshStandardMaterial({ color: 0x4a1a62, roughness: .6, metalness: .1, envMapIntensity: .4 }), gold = new T.MeshStandardMaterial({ color: 0xf1c36b, roughness: .28, metalness: 1 });
   const front = new T.MeshStandardMaterial({ map: cov, metalnessMap: foil, metalness: 1, roughness: .36 }), lining = new T.MeshStandardMaterial({ color: 0x6f3a8c, roughness: .8, envMapIntensity: .3 });
@@ -48,8 +48,8 @@ Promise.all(['cover', 'cover-foil', 'page-l', 'page-r', 'page-m'].map(n => load(
   const leaves = [...Array(N).keys()].map(i => { const g = strip(), a = new T.Mesh(g, paper(pm, T.FrontSide)), b = new T.Mesh(g, paper(i === N - 1 ? plB : pmB, T.BackSide)); G.add(a, b); return { g, a, b, e: -1 }; });
 
   // 左页浮起三张牌，右页浮起三枚铜钱
-  const cut = (t, i) => { const m = t.clone(); m.repeat.set(1 / 3, 1 / 2); m.offset.set(i % 3 / 3, i < 3 ? .5 : 0); m.needsUpdate = true; return m; };
-  const cards = [[d0, 2], [d3, 1], [d2, 5]].map(([t, i], k) => { const o = new T.Group(), g = new T.PlaneGeometry(.7, .7 * 1.72); const fm = o.add(new T.Mesh(g, new T.MeshStandardMaterial({ map: cut(t, i), transparent: true, alphaTest: .4, roughness: .5, envMapIntensity: .6 }))); const b = new T.Mesh(g, new T.MeshStandardMaterial({ map: bk, transparent: true, alphaTest: .4, roughness: .5 })); b.rotation.y = Math.PI; o.add(b); o.children.forEach(x => x.renderOrder = 2); G.add(o); o.userData = { x: -1.05 + (k - 1) * .47, y: -.4 - Math.abs(k - 1) * .06, z: .62 + (k === 1 ? .3 : 0), r: -(k - 1) * .2, k }; return o; });
+  const cut = (t, i) => { const m = t.clone(); m.repeat.set(1 / 3, 1); m.offset.set(i / 3, 0); m.needsUpdate = true; return m; };
+  const cards = [0, 1, 2].map(k => { const o = new T.Group(), g = new T.PlaneGeometry(.7, .7 * 1.72); const fm = o.add(new T.Mesh(g, new T.MeshStandardMaterial({ map: cut(trio, k), transparent: true, alphaTest: .4, roughness: .5, envMapIntensity: .6 }))); const b = new T.Mesh(g, new T.MeshStandardMaterial({ map: bk, transparent: true, alphaTest: .4, roughness: .5 })); b.rotation.y = Math.PI; o.add(b); o.children.forEach(x => x.renderOrder = 2); G.add(o); o.userData = { x: -1.05 + (k - 1) * .47, y: -.4 - Math.abs(k - 1) * .06, z: .62 + (k === 1 ? .3 : 0), r: -(k - 1) * .2, k }; return o; });
   const sh = new T.Shape(); sh.absarc(0, 0, .365, 0, Math.PI * 2); const ho = new T.Path(); ho.moveTo(-.092, -.092); ho.lineTo(-.092, .092); ho.lineTo(.092, .092); ho.lineTo(.092, -.092); ho.closePath(); sh.holes.push(ho);
   const cg = new T.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: true, bevelSize: .018, bevelThickness: .016, bevelSegments: 3, curveSegments: 48 }); cg.center();
   const coinM = gold.clone(); coinM.emissive.set(0xb8742a); coinM.emissiveIntensity = .5; coinM.metalness = .55; coinM.roughness = .42; coinM.color.set(0xe0a245); coinM.transparent = true;

@@ -2,9 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>六爻与塔罗</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="中文占卜网站。开场是一本立体的烫金魔法书，在三维高斯泼溅的粉紫云海、浮岛与花丛前翻开，左页塔罗，右页六爻。塔罗可以选牌面和牌背、洗牌、切牌、铺开，按有书本出处的牌阵抽 3 到 12 张。六爻按住按钮摇三枚铜钱，自动排盘。结果可截图，也可复制提示词交给 AI 解读。带背景音乐和音效，可调音量或换成自己的音乐。Magic book opening, tarot spreads and I Ching Liuyao coin casting.">
 <style>
-@font-face{font-family:MSZ;src:url(fonts/msz.woff2) format("woff2");font-display:swap}
+@font-face{font-family:MSZ;src:url(fonts/msz.woff2?v=2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--cream:#fff1e6;--gold:#f4cf86;--plum:#2c1246;--glass:rgba(44,18,70,.8);--foil:linear-gradient(115deg,#c98f3a,#fdeeb9 28%,#dda74e 52%,#fff3cb 74%,#c58a37);--serif:MSZ,"KaiTi","STKaiti","Noto Serif SC","Songti SC","STSong",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -73,7 +74,7 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:end;margin-top:16px}
 .note{font-size:15px;max-width:46em;margin-top:14px}
 .chk{display:flex;gap:10px;align-items:center;min-height:52px}.chk input{width:22px;height:22px;accent-color:#d0609a}
-.art{aspect-ratio:400/688;background-size:300% 200%;border-radius:4.2%/2.5%}
+.art{aspect-ratio:400/688;border-radius:4.2%/2.5%}
 .back{background:var(--back) center/100% 100%;border-radius:4.2%/2.5%}
 .pile{position:relative;height:min(54vh,430px);width:100%;border:0;background:none;display:block}
 .pile .back{position:absolute;left:50%;top:50%;width:132px;height:227px;margin:-114px -66px;transition:transform .42s cubic-bezier(.4,.1,.3,1);box-shadow:0 3px 10px #2c124666}
@@ -156,6 +157,6 @@ p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor
 <div id="spn" hidden role="group" aria-label="声音设置"><label class="t"><input type="checkbox" id="so">开启声音</label><label>背景音乐<input type="range" id="sv" min="0" max="100"></label><label>音效<input type="range" id="se" min="0" max="100"></label><label><input type="file" id="sf" accept="audio/*,video/mp4,.mp3,.m4a,.mp4,.wav,.ogg"><span class="btn">换成自己的音乐</span></label><button class="btn ghost" id="sr" hidden>恢复原来的曲子</button><small id="sm" role="status">正在放：本站原创曲</small><small>自选的音乐只存在你这台设备上，别人听不到。</small></div>
 
 <script>window.Gate = !/tarot|liuyao/.test(location.hash) && !matchMedia("(prefers-reduced-motion:reduce)").matches;</script>
-<script src="sound.js"></script><script src="sky.js"></script><script src="title.js"></script><script src="cards.js"></script><script src="liuyao.js"></script><script src="app.js"></script>
-<script type="module">import('./book.js').catch(e=>{console.warn(e);document.body.classList.add('flat');document.getElementById('home').classList.add('open')});</script>
+<script src="sound.js?v=2"></script><script src="sky.js?v=2"></script><script src="title.js?v=2"></script><script src="cards.js?v=2"></script><script src="liuyao.js?v=2"></script><script src="app.js?v=2"></script>
+<script type="module">import('./book.js?v=2').catch(e=>{console.warn(e);document.body.classList.add('flat');document.getElementById('home').classList.add('open')});</script>
 </body></html>

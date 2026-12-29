@@ -10,7 +10,8 @@ const L0 = () => ({ mode: 'coin', q: '', kind: '0', v: [], coins: [1, 0, 1], tim
 let S = { t: T0(), l: L0() };
 const save = () => { try { localStorage.setItem('lyt1', JSON.stringify(S)); } catch {} };
 
-const artCss = (k, d = S.t.face) => { if (d === 'orig') return `background:url(cards/${k}.webp) center/100% 100%`; const i = KEYS.indexOf(k), c = i % 6; return `background-image:url(deck/${d}${Math.floor(i / 6)}.webp);background-position:${c % 3 * 50}% ${c < 3 ? 0 : 100}%`; };
+const artUrl = (k, d = S.t.face) => d === 'orig' ? `cards/${k}.webp` : `deck/${d}/${k}.webp`, warm = k => new Image().src = artUrl(k);
+const artCss = (k, d = S.t.face) => { return `background:url(${artUrl(k, d)}) center/100% 100%`; };
 const setBack = () => document.body.style.setProperty('--back', `url(${new URL(`deck/back-${S.t.back}.webp`, location.href.split('#')[0]).href})`);
 
 /* ---------- 塔罗 ---------- */
@@ -34,7 +35,7 @@ function tarot() {
   if (t.step === 'set') {
     v.innerHTML = `<div class="wrap"><div class="pan">
 <div class="f"><label for="tq">你想问什么</label><input id="tq" maxlength="200" placeholder="例如：接下来三个月，我该不该换工作？" value="${esc(t.q)}"></div>
-<h3>选一副牌</h3><div class="dk" id="dk">${DECKS.map(([k, n, w]) => `<button data-a="face" data-v="${k}" aria-pressed="${k === t.face}" title="${w}"><span class="art" style="${artCss('m17', k)}"></span>${n}</button>`).join('')}</div>
+<h3>选一副牌</h3><div class="dk" id="dk">${DECKS.map(([k, n, w]) => `<button data-a="face" data-v="${k}" aria-pressed="${k === t.face}" title="${w}"><span class="art" style="${artCss('thumb', k)}"></span>${n}</button>`).join('')}</div>
 <h3>选牌背</h3><div class="dk" id="bk">${BACKS.map(([k, n]) => `<button data-a="back" data-v="${k}" aria-pressed="${k === t.back}"><span class="art" style="background:url(deck/back-${k}.webp) center/100% 100%"></span>${n}</button>`).join('')}</div>
 <h3>选一个牌阵</h3>
 <div class="sp">${SPREADS.map(x => `<button data-a="sp" data-v="${x.id}" aria-pressed="${x.id === t.sp}"><i>${x.n || '?'}</i><b>${x.name}</b><small>${x.why}</small><small>出处：${x.src}</small></button>`).join('')}</div>
@@ -219,12 +220,12 @@ const act = {
     $$('.pile .back').forEach((e, i) => e.style.transform = `translate(${i < 9 ? -90 : 90}px,${-(i % 9)}px)`); setTimeout(stack, 480);
   },
   lay() { snd('lay'); clearInterval(mixing); S.t.step = 'pick'; S.t.picks = []; go(); },
-  pick(v) { const a = S.t.picks, i = a.indexOf(+v), g = groups(spread())[S.t.g]; if (i >= 0) { a.splice(i, 1); snd('unpick'); } else if (a.length < g.n) { a.push(+v); snd('pick', a.length - 1); } else return; marks(); },
+  pick(v) { const a = S.t.picks, i = a.indexOf(+v), g = groups(spread())[S.t.g]; if (i >= 0) { a.splice(i, 1); snd('unpick'); } else if (a.length < g.n) { a.push(+v); warm(S.t.deck[+v].k); snd('pick', a.length - 1); } else return; marks(); },
   ok() {
     const t = S.t, s = spread(); t.drawn.push(...t.picks.map(i => t.deck[i]));
     if (groups(s)[t.g + 1]) { t.g++; mkdeck(); t.step = 'shuffle'; return go(); }
     if (s.id === 'wirth5') { let n = t.drawn.reduce((a, c) => a + CARDS[c.k].num, 0); while (n > 22) n = [...String(n)].reduce((a, x) => a + +x, 0); t.drawn.push({ k: 'm' + p2(n % 22), r: 0 }); }
-    if (t.face !== 'orig') new Set(t.drawn.map(c => Math.floor(KEYS.indexOf(c.k) / 6))).forEach(i => new Image().src = `deck/${t.face}${i}.webp`);
+    t.drawn.forEach(c => warm(c.k)); if (s.sig && t.sig) warm(t.sig);
     t.step = 'read'; t.time = Date.now(); t.up = []; t.deck = []; go();
   },
   flip(v) {

@@ -5,7 +5,10 @@
   const keep = () => { try { localStorage.setItem('lysnd', JSON.stringify(cfg)); } catch {} };
   const AC = window.AudioContext || window.webkitAudioContext, $ = i => document.getElementById(i);
   let ac, mg, sg, sfx, bgm, node, own, ownNode, ownUrl, started = false, rattle = 0, last = {};
-  const raw = {}; for (const k of ['bgm', 'sfx']) raw[k] = fetch(`audio/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(() => null);
+  const raw = {}, get = k => raw[k] ||= fetch(`audio/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(() => { raw[k] = null; });   // 音效先到，音乐等首屏好了再下载
+  let want = false; const getBgm = () => { if (want || own || cfg.off || !ac) return; want = true; get('bgm').then(b => b && dec(b)).then(b => { bgm = b; if (!b) want = false; music(); }).catch(() => { want = false; }); };
+  const idle = () => { if (!cfg.off) { get('sfx'); const w = () => window.Book || document.body.classList.contains('flat') ? !own && !cfg.off && get('bgm') : setTimeout(w, 300); w(); } };
+  document.readyState === 'complete' ? idle() : addEventListener('load', idle);
   const dec = b => new Promise((ok, no) => { const p = ac.decodeAudioData(b, ok, no); p?.catch?.(() => { }); });
   const vol = () => { if (!ac) return; const t = ac.currentTime; mg.gain.setTargetAtTime(cfg.off ? 0 : cfg.m ** 1.6 * (own ? .42 : .8), t, .25); sg.gain.setTargetAtTime(cfg.off ? 0 : cfg.s ** 1.4, t, .05); };
   const stopBgm = () => { try { node?.stop(); } catch {} node = null; };
@@ -17,8 +20,7 @@
     if (!AC) return Promise.resolve();
     if (ac) { if (ac.state !== 'running' && !document.hidden) ac.resume(); return ready; }
     ac = new AC(); mg = ac.createGain(); sg = ac.createGain(); mg.gain.value = 0; sg.gain.value = 0; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 6; mg.connect(lim); sg.connect(lim); lim.connect(ac.destination); ac.resume(); started = true; vol(); if (own) hookOwn();
-    raw.bgm.then(b => b && dec(b)).then(b => { bgm = b; music(); }).catch(() => { });
-    return ready = raw.sfx.then(b => b && dec(b)).then(b => { sfx = b; }).catch(() => { });
+    getBgm(); return ready = get('sfx').then(b => b && dec(b)).then(b => { sfx = b; }).catch(() => { });
   }
   let ready = Promise.resolve();
   function one(name, { v = 1, rate = 1, at = 0, pan = 0, len } = {}) {
@@ -50,13 +52,13 @@
   const db = f => new Promise((ok, no) => { const q = indexedDB.open('lysnd', 1); q.onupgradeneeded = () => q.result.createObjectStore('f'); q.onerror = no; q.onsuccess = () => { const x = q.result.transaction('f', 'readwrite'), r = f(x.objectStore('f')); x.oncomplete = () => ok(r?.result); x.onerror = no; }; });
   function hookOwn() { if (!ownNode && own) { ownNode = ac.createMediaElementSource(own); ownNode.connect(mg); } }
   function setOwn(file) { clearOwn(); ownUrl = URL.createObjectURL(file); own = new Audio(ownUrl); own.loop = true; own.onerror = () => { clearOwn(); $('sm').textContent = '这个文件放不出来，换一个 mp3、m4a 或 mp4 试试。'; music(); db(s => s.delete('m')).catch(() => { }); }; if (ac) { hookOwn(); music(); } $('sm').textContent = '正在用你的音乐：' + (file.name || '已保存的文件'); $('sr').hidden = false; }
-  function clearOwn() { if (own) { own.onerror = null; own.pause(); own = null; } ownNode?.disconnect(); ownNode = null; if (ownUrl) URL.revokeObjectURL(ownUrl); ownUrl = null; $('sr').hidden = true; $('sm').textContent = '正在放：本站原创曲'; }
+  function clearOwn() { setTimeout(getBgm); if (own) { own.onerror = null; own.pause(); own = null; } ownNode?.disconnect(); ownNode = null; if (ownUrl) URL.revokeObjectURL(ownUrl); ownUrl = null; $('sr').hidden = true; $('sm').textContent = '正在放：本站原创曲'; }
   db(s => s.get('m')).then(f => f && setOwn(f)).catch(() => { });
 
   const ui = () => { $('snd').classList.toggle('off', cfg.off); $('snd').setAttribute('aria-label', cfg.off ? '声音已关，打开声音设置' : '声音设置'); $('so').checked = !cfg.off; $('sv').value = cfg.m * 100; $('se').value = cfg.s * 100; };
   $('snd').addEventListener('click', () => { const p = $('spn'); p.hidden = !p.hidden; $('snd').setAttribute('aria-expanded', !p.hidden); });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#spn,#snd')) { $('spn').hidden = true; $('snd').setAttribute('aria-expanded', false); } });
-  $('so').addEventListener('change', e => { cfg.off = !e.target.checked; if (cfg.off) own?.pause(); else own?.play().catch(() => { }); vol(); ui(); keep(); play('tap'); });
+  $('so').addEventListener('change', e => { cfg.off = !e.target.checked; if (cfg.off) own?.pause(); else { own?.play().catch(() => { }); getBgm(); } vol(); ui(); keep(); play('tap'); });
   $('sv').addEventListener('input', e => { cfg.m = e.target.value / 100; vol(); keep(); }); $('se').addEventListener('input', e => { cfg.s = e.target.value / 100; vol(); keep(); }); $('se').addEventListener('change', () => play('pick', 4));
   $('sf').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; unlock(); setOwn(f); db(s => s.put(f, 'm')).catch(() => { }); e.target.value = ''; });
   $('sr').addEventListener('click', () => { clearOwn(); db(s => s.delete('m')).catch(() => { }); music(); });
