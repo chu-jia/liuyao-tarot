@@ -16,7 +16,7 @@
     if (on) P.forEach(p => { p.x = p.hx; p.y = p.hy; p.on = 1; });
   }
   const free = p => { const a = Math.random() * 6.283; p.x = W / 2 + Math.cos(a) * W * .06; p.y = H + 60 + Math.random() * 120; p.vx = (Math.random() - .5) * 9; p.vy = -4 - Math.random() * 7; p.on = 0; };
-  function burst(cx, cy, pow) { boom = 1; P.forEach(p => { const dx = p.x - cx, dy = p.y - cy, r = Math.hypot(dx, dy) + 14, f = pow * (.45 + Math.random()) * 90 / (r + 50); p.vx += dx / r * f * 1.5 + (Math.random() - .5) * 3; p.vy += dy / r * f - Math.random() * 2.4; }); }
+  function burst(cx, cy, pow) { boom = 1; window.Sound?.play('burst'); P.forEach(p => { const dx = p.x - cx, dy = p.y - cy, r = Math.hypot(dx, dy) + 14, f = pow * (.45 + Math.random()) * 90 / (r + 50); p.vx += dx / r * f * 1.5 + (Math.random() - .5) * 3; p.vy += dy / r * f - Math.random() * 2.4; }); }
   function frame(now) {
     requestAnimationFrame(frame); const open = home.classList.contains('open') && !document.body.classList.contains('flat');
     if (home.hidden || document.hidden || !P.length) return;

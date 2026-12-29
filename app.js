@@ -146,15 +146,16 @@ function liuyao() {
 const say = t => $('#say').textContent = t || (S.l.v.length ? '' : '心里想着问题，摇六次成一卦。') || `已得 ${S.l.v.length} 爻`;
 const yao = () => $('#ya').innerHTML = [5, 4, 3, 2, 1, 0].map(i => { const x = S.l.v[i]; return `<div><span>${YN[i]}</span>${ln(x ? x % 2 : 1, !x)}<span>${x ? VN[x] : ''}</span></div>`; }).join('');
 let shakeT = 0, busy = 0;
-function begin() { if (shakeT || busy || S.l.v.length >= 6) return; shakeT = Date.now(); $('#co').className = 'coins shaking'; say('摇动中，松手掷出'); $('#sh').textContent = '松手'; }
+const snd = (k, a) => window.Sound?.play(k, a);
+function begin() { if (shakeT || busy || S.l.v.length >= 6) return; shakeT = Date.now(); snd('shake'); $('#co').className = 'coins shaking'; say('摇动中，松手掷出'); $('#sh').textContent = '松手'; }
 function end() {
   if (!shakeT) return; const w = Math.max(0, 650 - (Date.now() - shakeT)); shakeT = 0; busy = 1;
   setTimeout(() => {
     busy = 0; const l = S.l; if (!$('#co') || l.v.length >= 6) return;
-    l.coins = [rnd(2), rnd(2), rnd(2)]; const b = l.coins[0] + l.coins[1] + l.coins[2], x = 6 + b; l.v.push(x);
+    l.coins = [rnd(2), rnd(2), rnd(2)]; const b = l.coins[0] + l.coins[1] + l.coins[2], x = 6 + b; l.v.push(x); snd('drop', l.v.length);
     $('#co').className = 'coins drop'; $('#co').innerHTML = l.coins.map((b, i) => coin(b, i)).join(''); yao();
     say(`${YN[l.v.length - 1]}：${b} 背 ${3 - b} 字，${VN[x]}`); $('#sh').textContent = l.v.length < 6 ? '按住摇，松手掷' : '成卦';
-    if (l.v.length === 6) { l.time = Date.now(); busy = 1; setTimeout(() => { busy = 0; if (S.l.time) { liuyao(); scrollTo(0, 0); } }, 1300); }
+    if (l.v.length === 6) { snd('gong'); l.time = Date.now(); busy = 1; setTimeout(() => { busy = 0; if (S.l.time) { liuyao(); scrollTo(0, 0); } }, 1300); }
     save();
   }, w);
 }
@@ -203,21 +204,22 @@ ${[...c.lines].map((x, i) => [x, i]).reverse().map(([x, i]) => `${YN[i]}｜${x.s
 /* ---------- 动作 ---------- */
 let mixing = 0;
 const act = {
-  sp(v) { S.t.sp = v; $$('.sp button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); opts(); },
-  face(v) { S.t.face = v; $$('#dk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
-  back(v) { S.t.back = v; setBack(); $$('#bk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
+  sp(v) { snd('tap'); S.t.sp = v; $$('.sp button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); opts(); },
+  face(v) { snd('tap'); S.t.face = v; $$('#dk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
+  back(v) { snd('tap'); S.t.back = v; setBack(); $$('#bk button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
   't-shuffle'() { Object.assign(S.t, { step: 'shuffle', g: 0, drawn: [], up: [] }); mkdeck(); go(); },
   mix() {
-    if (S.t.step !== 'shuffle') return; mix(); S.t.shuffles++; cnt(); clearInterval(mixing); let n = 0; const W = Math.min(innerWidth, 900) / 2 - 80;
+    if (S.t.step !== 'shuffle') return; mix(); snd('shuffle'); S.t.shuffles++; cnt(); clearInterval(mixing); let n = 0; const W = Math.min(innerWidth, 900) / 2 - 80;
     const f = () => { if (n++ > 3) { clearInterval(mixing); return stack(); } $$('.pile .back').forEach(e => { e.style.transform = `translate(${(Math.random() * 2 - 1) * W}px,${(Math.random() * 2 - 1) * 90}px) rotate(${Math.random() * 360 - 180}deg)`; e.style.zIndex = Math.floor(Math.random() * 18); }); };
     f(); mixing = setInterval(f, 330);
   },
   cut() {
+    snd('cut');
     clearInterval(mixing); const d = S.t.deck, k = 1 + rnd(d.length - 1); S.t.deck = [...d.slice(k), ...d.slice(0, k)]; $('#cnt').textContent = `已从第 ${k} 张处切牌`;
     $$('.pile .back').forEach((e, i) => e.style.transform = `translate(${i < 9 ? -90 : 90}px,${-(i % 9)}px)`); setTimeout(stack, 480);
   },
-  lay() { clearInterval(mixing); S.t.step = 'pick'; S.t.picks = []; go(); },
-  pick(v) { const a = S.t.picks, i = a.indexOf(+v), g = groups(spread())[S.t.g]; if (i >= 0) a.splice(i, 1); else if (a.length < g.n) a.push(+v); else return; marks(); },
+  lay() { snd('lay'); clearInterval(mixing); S.t.step = 'pick'; S.t.picks = []; go(); },
+  pick(v) { const a = S.t.picks, i = a.indexOf(+v), g = groups(spread())[S.t.g]; if (i >= 0) { a.splice(i, 1); snd('unpick'); } else if (a.length < g.n) { a.push(+v); snd('pick', a.length - 1); } else return; marks(); },
   ok() {
     const t = S.t, s = spread(); t.drawn.push(...t.picks.map(i => t.deck[i]));
     if (groups(s)[t.g + 1]) { t.g++; mkdeck(); t.step = 'shuffle'; return go(); }
@@ -226,10 +228,10 @@ const act = {
     t.step = 'read'; t.time = Date.now(); t.up = []; t.deck = []; go();
   },
   flip(v) {
-    const t = S.t, i = +v; if (t.up.includes(i)) return; t.up.push(i); const b = $(`.flip[data-v="${i}"]`); b.classList.add('up', 'now');
+    const t = S.t, i = +v; if (t.up.includes(i)) return; t.up.push(i); snd('flip', t.up.length - 1); const b = $(`.flip[data-v="${i}"]`); b.classList.add('up', 'now');
     setTimeout(() => { const y = scrollY; reading(); scrollTo(0, y); }, 900);
   },
-  flipall() { $$('.flip').forEach(b => b.classList.add('up')); S.t.up = spread().pos.map((_, i) => i); setTimeout(reading, 850); },
+  flipall() { snd('flipall', spread().n); $$('.flip').forEach(b => b.classList.add('up')); S.t.up = spread().pos.map((_, i) => i); setTimeout(reading, 850); },
   't-reset'() { const { q, sp, rev, suit, sig, free, face, back } = S.t; S.t = { ...T0(), q, sp, rev, suit, sig, free, face, back }; go(); },
   mode(v) { S.l.mode = v; S.l.v = []; S.l.time = 0; liuyao(); },
   man() {
@@ -239,7 +241,7 @@ const act = {
   'l-reset'() { const { q, kind, mode } = S.l; S.l = { ...L0(), q, kind, mode }; busy = 0; go(); },
   async copy() {
     const e = $('.pr textarea'); let ok = false; try { await navigator.clipboard.writeText(e.value); ok = true; } catch { e.focus(); e.select(); try { ok = document.execCommand('copy'); } catch {} }
-    $('#ct').textContent = ok ? '已复制，去粘贴给 AI 吧' : '没能自动复制，请长按文本框全选复制';
+    if (ok) snd('ding'); $('#ct').textContent = ok ? '已复制，去粘贴给 AI 吧' : '没能自动复制，请长按文本框全选复制';
   }
 };
 function go() { save(); route(); scrollTo(0, 0); }

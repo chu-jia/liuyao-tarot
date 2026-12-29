@@ -143,7 +143,7 @@ precision highp float;uniform vec2 R;uniform float G,O;out vec4 f;void main(){ve
   const DUR = 4000, line = document.getElementById('line'), words = '先在心里，想好一个问题';
   const say = G => { const n = Math.floor(Math.max(0, G - .03) / .25 * words.length); line.textContent = words.slice(0, n); line.className = G > .5 || G <= 0 ? 'off' : ''; };
   const f = now => {
-    requestAnimationFrame(f); const home = document.body.dataset.v === 'home', G = still ? 1 : Math.min(1, (now - t0) / DUR), gap = G < 1 || dive ? 0 : home ? 30 : 140;
+    requestAnimationFrame(f); if (window.Gate) t0 = now; const home = document.body.dataset.v === 'home', G = still ? 1 : Math.min(1, (now - t0) / DUR), gap = G < 1 || dive ? 0 : home ? 30 : 140;
     if (document.hidden || (still && !dirty) || (now - last < gap && !dirty)) return;
     const dt = now - last; last = now; dirty = 0; if (home) say(G); draw(now, G);
     if (home && dt < 400) { slow += dt > 46 ? 1 : 0; if (++cnt === 36) { if (slow > 16 && res > .4) { res *= .78; size(); } slow = cnt = 0; } }   // 掉帧就自动降低清晰度

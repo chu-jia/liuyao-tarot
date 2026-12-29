@@ -6,6 +6,7 @@
 
 - **塔罗**：洗牌、切牌、铺牌、自己抽牌，八种牌阵都标了书本出处，也可以自由抽 1 到 10 张。三副牌面，三款牌背。
 - **六爻**：按住摇三枚铜钱，或录入真铜钱的结果，自动排出四柱、旬空、世应、六亲、六神、伏神、动变。
+- **声音**：原创背景音乐，开场、洗牌、铺牌、翻牌、摇铜钱都有音效；可以调音量、关掉，或换成自己设备上的音乐。
 - **开场**：3D 高斯泼溅背景、立体翻书、可以互动的金沙标题。
 
 ## 运行
@@ -29,12 +30,15 @@ python3 -m http.server 8000
 | `sky.js` | 高斯泼溅背景 |
 | `book.js` | 立体书开场 |
 | `title.js` | 金沙标题 |
+| `sound.js` | 背景音乐和音效 |
 
 ## 素材来源
 
 - 韦特牌：1909 年 Rider-Waite-Smith 版扫描图，公有领域。“暮色花窗”是在此基础上重新调色并加边框。
 - 夜雨东方：改自 “Soimoi Tarot” by Mike Koz（https://koz.tv/ ），[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，加了边框并裁切。请保留署名。
 - 字体：马善政毛笔楷书（Ma Shan Zheng），SIL OFL 1.1，已裁剪字符集。
+- 背景音乐 `audio/bgm.mp3`：为本站原创合成。
+- 音效 `audio/sfx.mp3`：洗牌、翻书、铜钱等实录来自 [Kenney](https://kenney.nl) 的 Casino Audio 与 RPG Audio，硬币落下声来自 Wyzowl SFX Kit，均为 CC0 1.0；铃声和氛围声为本站合成。
 - three.js：MIT。
 
 许可证原文在 `licenses/`。

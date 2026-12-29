@@ -122,7 +122,8 @@ Promise.all(['cover', 'cover-foil', 'page-l', 'page-r', 'page-m'].map(n => load(
     cam.position.set(lx, 0, d); cam.lookAt(lx, 0, 0);
     if (t > OPEN && !home.classList.contains('open')) home.classList.add('open');
   }
-  function loop(now) { if (!run) return; requestAnimationFrame(loop); const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (document.hidden) return; t = Math.min(t + dt * rate, END + 1); pose(now); ren.render(scene, cam); }
+  const CUES = [[1.5, 'open'], ...[...Array(N).keys()].map(i => [2.75 + i * .21, 'leaf', i]), ...[0, 1, 2].map(k => [5.3 + k * .16, 'card', k]), ...[0, 1, 2].map(k => [5.62 + k * .16, 'coinpop', k]), [5.9, 'title']];   // 时间点 -> 音效
+  function loop(now) { if (!run) return; requestAnimationFrame(loop); const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; if (document.hidden) return; if (window.Gate) { cv.style.opacity = 0; return; } const t1 = t; t = Math.min(t + dt * rate, END + 1); if (rate === 1) CUES.forEach(([c, k, a]) => { if (t1 < c && t >= c) window.Sound?.play(k, a); }); pose(now); ren.render(scene, cam); }
   const at = e => { const r = cv.getBoundingClientRect(), v = new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), y = new T.Raycaster(); y.setFromCamera(v, cam); const h = y.intersectObjects([rear, lid, topR, leaves[N - 1].b, ...cards, ...coins].filter(o => o.visible), true)[0]; return h ? (G.worldToLocal(h.point.clone()).x < 0 ? 1 : 2) : 0; };
   home.addEventListener('pointermove', e => { mx = e.clientX / vw * 2 - 1; my = e.clientY / vh * 2 - 1; if (e.pointerType === 'mouse' && t > OPEN && !dive) { hov = e.target === cv ? at(e) : hov; cv.style.cursor = hov ? 'pointer' : ''; } });
   document.querySelectorAll('.pick a').forEach((a, i) => { a.addEventListener('pointerenter', () => hov = i + 1); a.addEventListener('focus', () => hov = i + 1); a.addEventListener('pointerleave', () => hov = 0); });
@@ -132,8 +133,8 @@ Promise.all(['cover', 'cover-foil', 'page-l', 'page-r', 'page-m'].map(n => load(
     show(opened) { t = opened || still ? END : Math.min(t, END); if (!opened && !still && t >= END) t = END; rate = 1; dive = null; hov = 0; place(); if (!run) { run = true; prev = performance.now(); requestAnimationFrame(loop); } },
     hide() { if (!dive) run = false; },
     seek(x) { t = x; rate = 0; },
-    replay() { t = -2.7; rate = 1; window.Sky?.replay(); home.classList.remove('open'); },
-    dive(side, cb) { if (dive) return; if (still) return cb(); if (t < OPEN) t = END; dive = { side, cb, at: performance.now() }; }
+    replay() { t = -2.7; rate = 1; window.Sky?.replay(); window.Sound?.play('intro'); home.classList.remove('open'); },
+    dive(side, cb) { if (dive) return; if (still) return cb(); if (t < OPEN) t = END; window.Sound?.play('dive'); dive = { side, cb, at: performance.now() }; }
   };
   body.classList.add('b3d'); if (body.dataset.v === "home") window.Book.show(home.classList.contains("open"));
 }).catch(fail);
