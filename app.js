@@ -5,10 +5,10 @@ const rnd = n => { const a = new Uint32Array(1), m = 2 ** 32 - 2 ** 32 % n; do c
 const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const p2 = n => String(n).padStart(2, 0);
 const fmt = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p2(d.getHours())}:${p2(d.getMinutes())}`;
-const T0 = () => ({ step: 'set', q: '', sp: 'greer3', rev: true, suit: 'w', sig: '', free: 1, g: 0, deck: [], picks: [], drawn: [], up: [], shuffles: 0, time: 0, face: 'dream', back: 'rose' });
+const T0 = () => ({ step: 'set', q: '', sp: 'greer3', rev: true, suit: 'w', sig: '', free: 1, g: 0, deck: [], picks: [], drawn: [], up: [], shuffles: 0, time: 0, face: 'dreamy', back: 'dreamy' });
 const L0 = () => ({ mode: 'coin', q: '', kind: '0', v: [], coins: [1, 0, 1], time: 0, when: '' });
 let S = { t: T0(), l: L0() };
-const save = () => { try { localStorage.setItem('lyt1', JSON.stringify(S)); } catch {} };
+const save = () => { try { localStorage.setItem('lyt3', JSON.stringify(S)); } catch {} };
 
 const artUrl = (k, d = S.t.face) => d === 'orig' ? `cards/${k}.webp` : `deck/${d}/${k}.webp`, warm = k => new Image().src = artUrl(k);
 const artCss = (k, d = S.t.face) => { return `background:url(${artUrl(k, d)}) center/100% 100%`; };
@@ -41,7 +41,7 @@ function tarot() {
 <div class="sp">${SPREADS.map(x => `<button data-a="sp" data-v="${x.id}" aria-pressed="${x.id === t.sp}"><i>${x.n || '?'}</i><b>${x.name}</b><small>${x.why}</small><small>出处：${x.src}</small></button>`).join('')}</div>
 <div id="opt"></div>
 <button class="btn" data-a="t-shuffle" style="margin-top:18px">开始洗牌</button>
-<p class="cr">牌面来源：韦特牌为 1909 年版公有领域扫描图。夜雨东方改自 “Soimoi Tarot” by Mike Koz（<a href="https://koz.tv/">koz.tv</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），原画由作者用图像模型生成，本站加了边框并裁切。</p></div></div>`;
+<p class="cr">牌面来源：梦幻塔罗、银狐塔罗、薄荷花园由站长提供。韦特牌为 1909 年版公有领域扫描图。夜雨东方改自 “Soimoi Tarot” by Mike Koz（<a href="https://koz.tv/">koz.tv</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），原画由作者用图像模型生成，本站加了边框并裁切。</p></div></div>`;
     opts();
   } else if (t.step === 'shuffle') {
     const g = groups(s)[t.g];
@@ -271,10 +271,10 @@ $('#again').addEventListener('click', () => window.Book?.replay());
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth !== rw) { rw = innerWidth; if (!$('#tarot').hidden && S.t.step === 'pick') fan(1); } });
 const start = d => {
-  let o = d && d.S; if (!o) try { o = JSON.parse(localStorage.getItem('lyt1')); } catch {}
+  let o = d && d.S; if (!o) try { o = JSON.parse(localStorage.getItem('lyt3')); } catch {}
   if (o && o.t && o.l) S = { t: { ...T0(), ...o.t }, l: { ...L0(), ...o.l } };
   if (!SPREADS.some(x => x.id === S.t.sp)) S.t = T0();
-  if (!DECKS.some(x => x[0] === S.t.face)) S.t.face = 'dream'; if (!BACKS.some(x => x[0] === S.t.back)) S.t.back = 'rose';
+  if (!DECKS.some(x => x[0] === S.t.face)) S.t.face = 'dreamy'; if (!BACKS.some(x => x[0] === S.t.back)) S.t.back = 'dreamy';
   try { route(); } catch { S = { t: T0(), l: L0() }; route(); }
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ S }));

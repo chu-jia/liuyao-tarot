@@ -115,5 +115,5 @@ const SPREADS = [
 ];
 // 牌面与牌背。每张牌一个文件，抽到才下载
 const KEYS = Object.keys(CARDS).filter(k => k[0] === 'm').concat(...['c', 'p', 's', 'w'].map(u => RANK.map((_, i) => u + String(i + 1).padStart(2, 0))));
-const DECKS = [['dream', '暮色花窗', '韦特牌面重新调色，配原创烫金花框'], ['night', '夜雨东方', 'Soimoi Tarot，东方夜景'], ['orig', '1909 原版', '韦特与史密斯的初版配色']];
-const BACKS = [['rose', '玫瑰月环'], ['moth', '蝶梦'], ['astro', '星盘']];
+const DECKS = [['dream', '暮色花窗', '韦特牌面重新调色，配原创烫金花框'], ['night', '夜雨东方', 'Soimoi Tarot，东方夜景'], ['orig', '1909 原版', '韦特与史密斯的初版配色'], ['dreamy', '梦幻塔罗', '紫色梦境花园'], ['fox', '银狐塔罗', '银狐演的全套牌'], ['mint', '薄荷花园', '薄荷绿花园里的小动物']];
+const BACKS = [['rose', '玫瑰月环'], ['moth', '蝶梦'], ['astro', '星盘'], ['dreamy', '梦幻星月'], ['fox', '银狐之尾'], ['mint', '薄荷花园']];
