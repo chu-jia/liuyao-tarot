@@ -5,7 +5,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="中文占卜网站。开场是一本立体的烫金魔法书，在暗处一座开满花的浮岛上翻开，水面涟漪会折射画面，左页塔罗，右页六爻。塔罗可以选牌面和牌背、洗牌、切牌、铺开，按有书本出处的牌阵抽 3 到 12 张。六爻按住按钮摇三枚铜钱，自动排盘。结果可截图，也可复制提示词交给 AI 解读。带背景音乐和音效，可调音量或换成自己的音乐。Magic book opening, tarot spreads and I Ching Liuyao coin casting.">
 <style>
-@font-face{font-family:MSZ;src:url(fonts/msz.woff2?v=7) format("woff2");font-display:swap}
+@font-face{font-family:MSZ;src:url(fonts/msz.woff2?v=9) format("woff2");font-display:swap}
 :root{color-scheme:dark;--cream:#f6ebde;--gold:#d9b98a;--plum:#150d0a;--glass:rgba(22,14,11,.8);--foil:linear-gradient(115deg,#c79f6b,#f0dcb8 32%,#d3ac78 58%,#eed9b4 80%,#bf9560);--serif:MSZ,"KaiTi","STKaiti","Noto Serif SC","Songti SC","STSong",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -142,6 +142,14 @@ body:not(.flat) #home h1{clip-path:inset(50%)}
 <section id="liuyao" hidden><nav class="bar"><a href="#home">合上，回到书</a><b>六爻</b><button class="r" data-a="l-reset">重新开始</button></nav><div id="lv"></div></section>
 <div id="veil"></div>
 <style>
+#lock{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(8,5,4,.72);overflow:auto}
+#lkf{width:min(400px,100%);display:grid;gap:14px;padding:28px clamp(18px,5vw,30px) 20px;border-radius:20px;background:rgba(28,18,14,.98);box-shadow:inset 0 0 0 1px var(--gold),0 24px 60px #000a}
+#lkf h2{font-size:32px;color:#f0d9b2}#lki{width:100%;min-height:56px;padding:10px 14px;border:0;border-radius:12px;background:#f7efe4;color:#2a1710;box-shadow:inset 0 0 0 1px var(--gold);font:600 19px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;text-transform:uppercase;color-scheme:light}
+#lki::placeholder{color:#8c7566;font-weight:400}#lki[aria-invalid=true]{box-shadow:inset 0 0 0 2px #d2604a}#lkm{min-height:1.65em;font-size:15px;color:#ffb8a4}#lkm:empty{min-height:0;display:none}#lkx{min-height:44px;border:0;background:none;color:#e9d9c8}
+</style>
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lkt" hidden><form id="lkf" novalidate><h2 id="lkt">输入兑换码</h2><label for="lki">输入一次就好，这台设备以后不用再输。</label><input id="lki" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="MOON-XXXX-XXXX"><p id="lkm" role="alert"></p><button class="btn" id="lkb">开始体验</button><button type="button" id="lkx">先不进去</button></form></div>
+
+<style>
 #gate{position:fixed;inset:0;z-index:80;border:0;color:#e9d9c8;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .6s;padding:20px}#gate.go{opacity:0;pointer-events:none}
 #gate svg{width:52px;animation:br 2.6s ease-in-out infinite}@keyframes br{50%{transform:scale(1.14) rotate(22.5deg);opacity:.75}}
 #gate b{font:400 clamp(26px,6.6vw,36px)/1.3 var(--serif);color:#f3e2c6;letter-spacing:.12em}#gate span{font-size:15px}
@@ -155,7 +163,8 @@ body:has(#gate:not([hidden]):not(.go)) :is(#skip,#snd){visibility:hidden}#snd .x
 <button id="snd" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" fill="currentColor"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
 <div id="spn" hidden role="group" aria-label="声音设置"><label class="t"><input type="checkbox" id="so">开启声音</label><label>背景音乐<input type="range" id="sv" min="0" max="100"></label><label>音效<input type="range" id="se" min="0" max="100"></label><label><input type="file" id="sf" accept="audio/*,video/mp4,.mp3,.m4a,.mp4,.wav,.ogg"><span class="btn">换成自己的音乐</span></label><button class="btn ghost" id="sr" hidden>恢复原来的曲子</button><small id="sm" role="status">正在放：本站原创曲</small><small>自选的音乐只存在你这台设备上，别人听不到。</small></div>
 
+<script src="code.js?v=9"></script>
 <script>window.Gate = !/tarot|liuyao/.test(location.hash) && !matchMedia("(prefers-reduced-motion:reduce)").matches;</script>
-<script src="sound.js?v=7"></script><script src="sky.js?v=7"></script><script src="title.js?v=7"></script><script src="cards.js?v=7"></script><script src="liuyao.js?v=7"></script><script src="app.js?v=7"></script>
-<script type="module">import('./book.js?v=7').catch(e=>{console.warn(e);document.body.classList.add('flat');document.getElementById('home').classList.add('open')});</script>
+<script src="sound.js?v=9"></script><script src="sky.js?v=9"></script><script src="title.js?v=9"></script><script src="cards.js?v=9"></script><script src="liuyao.js?v=9"></script><script src="app.js?v=9"></script>
+<script type="module">import('./book.js?v=9').catch(e=>{console.warn(e);document.body.classList.add('flat');document.getElementById('home').classList.add('open')});</script>
 </body></html>

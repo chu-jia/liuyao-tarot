@@ -255,6 +255,7 @@ document.addEventListener('input', e => {
   save();
 });
 function route() {
+  if (window.Lock && !Lock.ok && /^#(tarot|liuyao)$/.test(location.hash)) { const to = location.hash.slice(1); history.replaceState(null, '', location.pathname + location.search); Lock.ask(to); }
   const h = ['tarot', 'liuyao'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   ['home', 'tarot', 'liuyao'].forEach(i => $('#' + i).hidden = i !== h); document.body.dataset.v = h;
   if (h === 'tarot') tarot(); if (h === 'liuyao') liuyao();
@@ -262,6 +263,7 @@ function route() {
 }
 let seen = false;
 window.enter = to => {
+  if (window.Lock && !Lock.ok) return Lock.ask(to);
   const go2 = () => { $('#veil').className = 'on'; setTimeout(() => { location.hash = to; setTimeout(() => $('#veil').className = '', 80); }, window.Book ? 60 : 380); };
   window.Book && document.body.classList.contains('b3d') ? window.Book.dive(to === 'tarot' ? -1 : 1, go2) : go2();
 };

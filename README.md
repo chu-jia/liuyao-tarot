@@ -25,6 +25,7 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | 页面结构和样式 |
 | `app.js` | 抽牌、摇卦流程和提示词 |
+| `code.js` | 兑换码验证（只存加密后的指纹） |
 | `cards.js` | 78 张牌的牌义和各牌阵 |
 | `liuyao.js` | 六爻排盘与干支历法 |
 | `sky.js` | 高斯泼溅背景和水面 |
